@@ -131,7 +131,12 @@ partial def Inline.toHtml [Monad m] [GenreHtml g m] : Inline g → HtmlT g m Htm
   | .image alt dest => do
     pure {{ <img src={{dest}} alt={{alt}}/> }}
   | .footnote name content => do
-      pure {{ <details class="footnote"><summary>"["{{name}}"]"</summary>{{← content.mapM toHtml}}</details>}}
+      pure {{
+        <span class="footnote" data-footnote-name={{name}}>
+          <sup class="footnote-ref" tabindex="0">"["{{name}}"]"</sup>
+          <span class="footnote-content">{{← content.mapM toHtml}}</span>
+        </span>
+      }}
   | .linebreak str => pure <| Html.text false str
   | .emph content => do
     pure {{ <em> {{← content.mapM toHtml }} </em> }}

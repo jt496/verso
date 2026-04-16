@@ -183,7 +183,9 @@ public partial defmethod Inline.toTeX [Monad m] [GenreTeX g m] : Inline g → Te
   | .link content dest => do
     pure <| makeLink dest (← content.mapM Inline.toTeX)
   | .image _alt dest => do
-    pure \TeX{\includegraphics{\Lean{.raw (toString (repr dest))}}} -- TODO link destinations
+    -- Use .png for TeX output instead of .svg (pdflatex/xelatex compatibility)
+    let texDest := if dest.endsWith ".svg" then dest.replace ".svg" ".png" else dest
+    pure \TeX{\includegraphics{\Lean{.raw (toString (repr texDest))}}} -- TODO link destinations
   | .footnote _name txt => do
     pure \TeX{\footnote{\Lean{← txt.mapM Inline.toTeX}}}
   | .linebreak str => pure <| .text str
